@@ -30,6 +30,16 @@ spec:
   apiservicedefinitions: {}
   customresourcedefinitions:
     owned:
+    - description: ActiveDoc is the Schema for the activedocs API
+      displayName: Active Doc
+      kind: ActiveDoc
+      name: activedocs.capabilities.3scale.net
+      version: v1beta1
+    - description: APIManagerBackup represents an APIManager backup
+      displayName: APIManagerBackup
+      kind: APIManagerBackup
+      name: apimanagerbackups.apps.3scale.net
+      version: v1alpha1
     - description: APIManagerRestore represents an APIManager restore
       displayName: APIManagerRestore
       kind: APIManagerRestore
@@ -68,16 +78,6 @@ spec:
         x-descriptors:
         - urn:alm:descriptor:com.tectonic.ui:podStatuses
       version: v1alpha1
-    - description: APIManagerBackup represents an APIManager backup
-      displayName: APIManagerBackup
-      kind: APIManagerBackup
-      name: apimanagerbackups.apps.3scale.net
-      version: v1alpha1
-    - description: ActiveDoc is the Schema for the activedocs API
-      displayName: Active Doc
-      kind: ActiveDoc
-      name: activedocs.capabilities.3scale.net
-      version: v1beta1
     - description: ApplicationAuth is the Schema for the applicationauths API
       displayName: Application Auth
       kind: ApplicationAuth
