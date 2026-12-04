@@ -165,7 +165,7 @@ func EnvVarReconciler(desired []v1.EnvVar, existing *[]v1.EnvVar, envVar string)
 
 // check if the secret ssl certs are populated and sets the path if they are
 // system-app and zync use this function
-func TlsCertPresent(pathSslEnvVar string, secretName string, databaseTLSEnabled bool) string {
+func TlsCertPresent(pathSslEnvVar string, secretName string, namespace string, databaseTLSEnabled bool) string {
 	cfg, err := config.GetConfig()
 	if err != nil {
 		fmt.Printf("clientTLS error, get config : %v", err)
@@ -176,7 +176,12 @@ func TlsCertPresent(pathSslEnvVar string, secretName string, databaseTLSEnabled 
 		fmt.Printf("clientTLS error, client create : %v", err)
 		return ""
 	}
-	namespace, _ := GetOperatorNamespace()
+	return tlsCertPresentWithClient(clientTLS, pathSslEnvVar, secretName, namespace, databaseTLSEnabled)
+}
+
+// tlsCertPresentWithClient contains the actual lookup logic of TlsCertPresent, taking the
+// client.Client as a parameter so it can be exercised in tests with a fake client.
+func tlsCertPresentWithClient(clientTLS client.Client, pathSslEnvVar string, secretName string, namespace string, databaseTLSEnabled bool) string {
 	var path string
 	var sslEnvVar string
 
@@ -201,7 +206,7 @@ func TlsCertPresent(pathSslEnvVar string, secretName string, databaseTLSEnabled 
 		Name:      secretName,
 		Namespace: namespace,
 	}
-	err = clientTLS.Get(context.TODO(), nn, &secret)
+	err := clientTLS.Get(context.TODO(), nn, &secret)
 	if err != nil {
 		fmt.Printf("clientTLS error, get secret : %v", err)
 		return ""
