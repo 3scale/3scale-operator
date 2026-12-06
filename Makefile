@@ -13,9 +13,6 @@ BUNDLE_DEFAULT_CHANNEL := --default-channel=$(DEFAULT_CHANNEL)
 endif
 BUNDLE_METADATA_OPTS ?= $(BUNDLE_CHANNELS) $(BUNDLE_DEFAULT_CHANNEL)
 
-OS := $(shell uname | awk '{print tolower($$0)}' | sed -e s/linux/linux-gnu/ )
-ARCH := $(shell uname -m)
-
 # Address of the container registry
 REGISTRY = quay.io
 
@@ -226,9 +223,13 @@ $(ENVTEST): $(LOCALBIN)
 OPERATOR_SDK = $(PROJECT_PATH)/bin/operator-sdk
 # Note: release file patterns changed after v1.2.0
 # More info https://sdk.operatorframework.io/docs/installation/
-OPERATOR_SDK_VERSION=v1.2.0
-$(OPERATOR_SDK):
-	curl -sSL https://github.com/operator-framework/operator-sdk/releases/download/$(OPERATOR_SDK_VERSION)/operator-sdk-${OPERATOR_SDK_VERSION}-$(ARCH)-${OS} -o $(OPERATOR_SDK)
+OPERATOR_SDK_VERSION=v1.36.1
+OPERATOR_SDK_ASSET = operator-sdk_$(shell go env GOOS)_$(shell go env GOARCH)
+OPERATOR_SDK_RELEASE_URL = https://github.com/operator-framework/operator-sdk/releases/download/$(OPERATOR_SDK_VERSION)
+# The binary is verified against the sha256 of the release's checksums.txt; it is removed if the check fails.
+$(OPERATOR_SDK): $(LOCALBIN)
+	curl -sSL $(OPERATOR_SDK_RELEASE_URL)/$(OPERATOR_SDK_ASSET) -o $(OPERATOR_SDK)
+	curl -sSL $(OPERATOR_SDK_RELEASE_URL)/checksums.txt | grep " $(OPERATOR_SDK_ASSET)$$" | awk '{print $$1 "  $(OPERATOR_SDK)"}' | shasum -a 256 -c - || { rm -f $(OPERATOR_SDK); exit 1; }
 	chmod +x $(OPERATOR_SDK)
 
 .PHONY: operator-sdk
@@ -281,7 +282,7 @@ docker-build: test docker-build-only
 
 .PHONY: docker-build-only
 docker-build-only:
-	$(DOCKER) build . -t ${IMG}
+	$(DOCKER) build -t ${IMG} .
 
 # Push the operator docker image
 .PHONY: operator-image-push
@@ -296,7 +297,7 @@ bundle-image-push:
 # Generate bundle manifests and metadata, then validate generated files.
 .PHONY: bundle
 bundle: manifests $(KUSTOMIZE) $(OPERATOR_SDK)
-	$(OPERATOR_SDK) generate kustomize manifests -q
+	$(OPERATOR_SDK) generate kustomize manifests -q --apis-dir apis
 	cd config/manager && $(KUSTOMIZE) edit set image controller=$(IMG)
 	$(KUSTOMIZE) build config/manifests | $(OPERATOR_SDK) generate bundle -q --overwrite --version $(BUNDLE_VERSION) $(BUNDLE_METADATA_OPTS)
 	$(OPERATOR_SDK) bundle validate ./bundle
@@ -426,7 +427,8 @@ bundle-validate: $(OPERATOR_SDK)
 
 .PHONY: bundle-update-test
 bundle-update-test:
-	git diff --exit-code ./bundle
+	@# operator-sdk (>= v1.26) rewrites the createdAt annotation on every run: ignore only that line, fail on any other drift
+	git diff --exit-code -I'^    createdAt: ' ./bundle
 	[ -z "$$(git ls-files --other --exclude-standard --directory --no-empty-directory ./bundle)" ]
 
 $(PROMETHEUS_RULES_TARGETS): $(PROMETHEUS_RULES_DEPS)
