@@ -66,6 +66,15 @@ jobs:
           fail_ci_if_error: false
           verbose: true
 
+      - name: Publish coverage to Qlty
+        uses: qltysh/qlty-action/coverage@56bee2d751c94b7bd8de22f64c9b5f398048e13f # v2.8.1
+        with:
+          token: ${{ secrets.QLTY_COVERAGE_TOKEN }}
+          files: ./_output/unit.cov
+          format: coverprofile
+          strip-prefix: github.com/3scale/3scale-operator/
+          skip-errors: true
+
   # CRD validation tests
   test-crds:
     name: CRD Validation

@@ -153,6 +153,8 @@ make test
 make test-unit
 ```
 
+Unit test coverage is generated into `_output/unit.cov` and published to [Qlty](https://qlty.sh/gh/3scale/projects/3scale-operator) in CI.
+
 #### Run end-to-end tests
 
 Access to a Openshift v4.8.0+ cluster required
