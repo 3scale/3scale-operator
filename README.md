@@ -4,6 +4,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0)
 [![GitHub release](https://img.shields.io/github/v/release/3scale/3scale-operator.svg)](https://github.com/3scale/3scale-operator/releases/latest)
 [![codecov](https://codecov.io/gh/3scale/3scale-operator/branch/master/graph/badge.svg)](https://codecov.io/gh/3scale/3scale-operator)
+[![Maintainability](https://qlty.sh/gh/3scale/projects/3scale-operator/maintainability.svg)](https://qlty.sh/gh/3scale/projects/3scale-operator)
 
 ## Overview
 

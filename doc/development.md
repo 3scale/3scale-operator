@@ -12,6 +12,7 @@
       * [Run all tests](#run-all-tests)
       * [Run unit tests](#run-unit-tests)
       * [Run end-to-end tests](#run-end-to-end-tests)
+   * [Code quality checks with Qlty](#code-quality-checks-with-qlty)
 * [Building 3scale prometheus rules](#building-3scale-prometheus-rules)
 * [Bundle management](#bundle-management)
    * [Generate an operator bundle image](#generate-an-operator-bundle-image)
@@ -159,7 +160,30 @@ Access to a Openshift v4.8.0+ cluster required
 ```sh
 WATCH_NAMESPACE=3scale-test make test-integration
 ```
-Note that the value of the WATCH_NAMESPACE is irrelevant but required. E2E test will create an new namespace regardless of the value of WATCH_NAMESPACE 
+Note that the value of the WATCH_NAMESPACE is irrelevant but required. E2E test will create an new namespace regardless of the value of WATCH_NAMESPACE
+
+### Code quality checks with Qlty
+
+The project uses [Qlty](https://docs.qlty.sh/cli/quickstart) for checking code quality (e.g. linting, code smells, style, complexity etc.).
+The new PRs will be automatically checked by [Qlty](https://qlty.sh/gh/3scale/projects/3scale-operator), but you can also run the checks locally on your branch using:
+
+```sh
+qlty check
+qlty smells
+```
+
+These commands will fetch issues in the changed files. To run the complete check on all files, execute:
+
+```sh
+qlty check --all
+qlty smells --all
+```
+
+Alternatively, you can run lint checks using:
+
+```sh
+make lint
+```
 
 ## Building 3scale prometheus rules
 

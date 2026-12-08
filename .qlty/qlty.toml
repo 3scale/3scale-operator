@@ -19,7 +19,7 @@ exclude_patterns = [
   "*.min.*",
   "**/.yarn/**",
   "**/*.d.ts",
-  "**/assets/**",
+  "pkg/assets/assets/**",
   "**/bower_components/**",
   "**/build/**",
   "**/cache/**",
@@ -72,10 +72,10 @@ threshold = 4
 threshold = 4
 
 [smells.function_parameters]
-threshold = 4
+threshold = 7
 
 [smells.function_complexity]
-threshold = 5
+threshold = 7
 
 [smells.identical_code]
 threshold = 15
