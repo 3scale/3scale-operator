@@ -2078,3 +2078,114 @@ func TestReconcileSystemAppHookJob_JobCreation(t *testing.T) {
 		})
 	}
 }
+
+func TestSystemConfigMapMutator(t *testing.T) {
+	const (
+		zyncEnabledConf = `production:
+  endpoint: 'http://zync:8080'
+  authentication:
+    token: "<%= ENV.fetch('ZYNC_AUTHENTICATION_TOKEN') %>"
+  connect_timeout: 5
+  send_timeout: 5
+  receive_timeout: 10
+  root_url:
+`
+		zyncDisabledConf = `production:
+  endpoint: ''
+  authentication:
+    token: "<%= ENV.fetch('ZYNC_AUTHENTICATION_TOKEN') %>"
+  connect_timeout: 5
+  send_timeout: 5
+  receive_timeout: 10
+  root_url:
+`
+	)
+
+	newCM := func(data map[string]string) *v1.ConfigMap {
+		return &v1.ConfigMap{
+			ObjectMeta: metav1.ObjectMeta{Name: "system"},
+			Data:       data,
+		}
+	}
+
+	tests := []struct {
+		name         string
+		existing     k8sclient.Object
+		desired      k8sclient.Object
+		wantUpdated  bool
+		wantErr      bool
+		wantExisting map[string]string // expected existing.Data after mutation
+	}{
+		{
+			name:         "zync endpoint changes when zync is disabled, other fields are preserved",
+			existing:     newCM(map[string]string{"zync.yml": zyncEnabledConf, "rolling_updates.yml": "custom\n"}),
+			desired:      newCM(map[string]string{"zync.yml": zyncDisabledConf}),
+			wantUpdated:  true,
+			wantExisting: map[string]string{"zync.yml": zyncDisabledConf, "rolling_updates.yml": "custom\n"},
+		},
+		{
+			name:         "no changes",
+			existing:     newCM(map[string]string{"zync.yml": zyncEnabledConf}),
+			desired:      newCM(map[string]string{"zync.yml": zyncEnabledConf}),
+			wantUpdated:  false,
+			wantExisting: map[string]string{"zync.yml": zyncEnabledConf},
+		},
+		{
+			name: "service_discovery.yml File.exists? is replaced with File.exist?, customizations and other keys preserved",
+			existing: newCM(map[string]string{
+				"zync.yml":              zyncEnabledConf,
+				"service_discovery.yml": "production:\n  enabled: <%= File.exists?(path) %>\n  timeout: 99\n",
+			}),
+			desired:     newCM(map[string]string{"zync.yml": zyncEnabledConf}),
+			wantUpdated: true,
+			wantExisting: map[string]string{
+				"zync.yml":              zyncEnabledConf,
+				"service_discovery.yml": "production:\n  enabled: <%= File.exist?(path) %>\n  timeout: 99\n",
+			},
+		},
+		{
+			name: "service_discovery.yml already using File.exist? is left untouched",
+			existing: newCM(map[string]string{
+				"zync.yml":              zyncEnabledConf,
+				"service_discovery.yml": "production:\n  enabled: <%= File.exist?(path) %>\n  timeout: 99\n",
+			}),
+			desired:     newCM(map[string]string{"zync.yml": zyncEnabledConf}),
+			wantUpdated: false,
+			wantExisting: map[string]string{
+				"zync.yml":              zyncEnabledConf,
+				"service_discovery.yml": "production:\n  enabled: <%= File.exist?(path) %>\n  timeout: 99\n",
+			},
+		},
+		{
+			name:     "existing is not a ConfigMap",
+			existing: &v1.Secret{},
+			desired:  newCM(map[string]string{}),
+			wantErr:  true,
+		},
+		{
+			name:     "desired is not a ConfigMap",
+			existing: newCM(map[string]string{}),
+			desired:  &v1.Secret{},
+			wantErr:  true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			updated, err := systemConfigMapMutator(tt.existing, tt.desired)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("unexpected error state: err=%v, wantErr=%v", err, tt.wantErr)
+			}
+			if tt.wantErr {
+				return
+			}
+			if updated != tt.wantUpdated {
+				t.Errorf("updated = %v, want %v", updated, tt.wantUpdated)
+			}
+			existing := tt.existing.(*v1.ConfigMap)
+			if diff := cmp.Diff(tt.wantExisting, existing.Data); diff != "" {
+				t.Errorf("existing.Data mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
