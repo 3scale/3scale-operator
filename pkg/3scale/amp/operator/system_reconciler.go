@@ -6,6 +6,7 @@ import (
 	"log"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	appsv1alpha1 "github.com/3scale/3scale-operator/apis/apps/v1alpha1"
@@ -587,6 +588,17 @@ func systemConfigMapMutator(existingObj, desiredObj k8sclient.Object) (bool, err
 
 	// Update the zync.yml field in the ConfigMap
 	updated := reconcilers.ConfigMapReconcileField(desired, existing, "zync.yml")
+
+	// Older deployments have `File.exists?` in service_discovery.yml, which was removed in Ruby 3.2.
+	// Replace it with `File.exist?` in place, preserving any other customizations.
+	serviceDiscoveryFieldKey := "service_discovery.yml"
+	if existingServiceDiscovery, ok := existing.Data[serviceDiscoveryFieldKey]; ok {
+		fixed := strings.ReplaceAll(existingServiceDiscovery, "File.exists?", "File.exist?")
+		if fixed != existingServiceDiscovery {
+			existing.Data[serviceDiscoveryFieldKey] = fixed
+			updated = true
+		}
+	}
 
 	return updated, nil
 }
