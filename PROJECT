@@ -4,48 +4,133 @@ multigroup: true
 projectName: 3scale-operator
 repo: github.com/3scale/3scale-operator
 resources:
-- group: apps
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: apps
   kind: APIManager
+  path: github.com/3scale/3scale-operator/apis/apps/v1alpha1
   version: v1alpha1
-- group: apps
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: apps
   kind: APIManagerBackup
+  path: github.com/3scale/3scale-operator/apis/apps/v1alpha1
   version: v1alpha1
-- group: apps
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: apps
   kind: APIManagerRestore
+  path: github.com/3scale/3scale-operator/apis/apps/v1alpha1
   version: v1alpha1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: Tenant
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1alpha1
   version: v1alpha1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: Backend
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1beta1
   version: v1beta1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: Product
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1beta1
   version: v1beta1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: OpenAPI
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1beta1
   version: v1beta1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: ActiveDoc
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1beta1
   version: v1beta1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: CustomPolicyDefinition
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1beta1
   version: v1beta1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: DeveloperAccount
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1beta1
   version: v1beta1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: DeveloperUser
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1beta1
   version: v1beta1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: ProxyConfigPromote
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1beta1
   version: v1beta1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: Application
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1beta1
   version: v1beta1
-- group: capabilities
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: 3scale.net
+  group: capabilities
   kind: ApplicationAuth
+  path: github.com/3scale/3scale-operator/apis/capabilities/v1beta1
   version: v1beta1
-version: 3-alpha
+version: "3"
 plugins:
-  go.sdk.operatorframework.io/v2-alpha: {}
+  manifests.sdk.operatorframework.io/v2: {}
+  scorecard.sdk.operatorframework.io/v2: {}
