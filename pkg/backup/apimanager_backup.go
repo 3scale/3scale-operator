@@ -398,25 +398,25 @@ func (b *APIManagerBackup) Role() *rbacv1.Role {
 		},
 		Rules: []rbacv1.PolicyRule{
 			{
-				APIGroups: []string{""},
-				Resources: []string{
-					"configmaps",
-					"secrets",
-				},
-				Verbs: []string{
-					"get",
-					"list",
-				},
+				// Limited to the exact Secrets the backup reads (secretsToBackup).
+				APIGroups:     []string{""},
+				Resources:     []string{"secrets"},
+				ResourceNames: helper.SortedMapStringStringValues(secretsToBackup),
+				Verbs:         []string{"get"},
 			},
 			{
-				APIGroups: []string{appsv1alpha1.GroupVersion.Group},
-				Resources: []string{
-					"apimanagers",
-				},
-				Verbs: []string{
-					"get",
-					"list",
-				},
+				// Limited to the exact ConfigMaps the backup reads (configMapsToBackup).
+				APIGroups:     []string{""},
+				Resources:     []string{"configmaps"},
+				ResourceNames: helper.SortedMapStringStringValues(configMapsToBackup),
+				Verbs:         []string{"get"},
+			},
+			{
+				// Limited to the single APIManager instance being backed up.
+				APIGroups:     []string{appsv1alpha1.GroupVersion.Group},
+				Resources:     []string{"apimanagers"},
+				ResourceNames: []string{b.options.APIManagerName},
+				Verbs:         []string{"get"},
 			},
 		},
 	}
