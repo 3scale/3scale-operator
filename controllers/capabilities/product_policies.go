@@ -83,9 +83,6 @@ func (t *ProductThreescaleReconciler) convertPolicyConfiguration(crdPolicy capab
 		// Get configuration from secret reference
 		secret := &corev1.Secret{}
 		namespace := t.resource.Namespace
-		if crdPolicy.ConfigurationRef.Namespace != "" {
-			namespace = crdPolicy.ConfigurationRef.Namespace
-		}
 
 		if err := t.Client().Get(t.Context(), types.NamespacedName{Name: crdPolicy.ConfigurationRef.Name, Namespace: namespace}, secret); err != nil {
 			return nil, err

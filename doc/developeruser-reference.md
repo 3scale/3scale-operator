@@ -25,15 +25,17 @@ Generated using [github-markdown-toc](https://github.com/ekalinin/github-markdow
 | --- | --- | --- | --- | --- |
 | Username | `username` | string | Username  | Yes |
 | Email | `email` | string | Email | Yes |
-| PasswordCredentialsRef | `passwordCredentialsRef` | [v1.SecretReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#secretreference-v1-core) to [Password secret reference](#password-secret-reference)] | The secret that contains password | Yes |
-| DeveloperAccountRef | `developerAccountRef` | [v1.LocalObjectReference](https://v1-15.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.15/#localobjectreference-v1-core) | Local reference to the parent [DeveloperAccount CR](developeraccount-reference.md) | Yes |
+| PasswordCredentialsRef | `passwordCredentialsRef` | [v1.SecretReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#secretreference-v1-core) to [Password secret reference](#password-secret-reference)] | The secret that contains password | Yes |
+| DeveloperAccountRef | `developerAccountRef` | [v1.LocalObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#localobjectreference-v1-core) | Local reference to the parent [DeveloperAccount CR](developeraccount-reference.md) | Yes |
 | Suspended | `suspended` | bool | Defines the desired state. Defaults to "false" | No |
 | Role | `role` | string | Defines the desired role. Valid values are `member` or `admin`. Defaults to `member` | No |
 | Provider Account Reference | `providerAccountRef` | object | [Provider account credentials secret reference](#provider-account-reference) | No |
 
 #### Password secret reference
 
-The secret that contains the password referenced by a [v1.LocalObjectReference](https://v1-15.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.15/#localobjectreference-v1-core) type object.
+The secret that contains the password referenced by a [v1.LocalObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#localobjectreference-v1-core) type object.
+
+**Note**: The secret referenced by `passwordCredentialsRef` is always looked up in the DeveloperUser CR's own namespace (or, when the admin user of a DeveloperAccount, in the DeveloperAccount CR's own namespace). If a `namespace` field is set on the reference, it is ignored.
 
 | **Field** | **Description** | **Required** |
 | --- | --- | --- |
@@ -53,7 +55,7 @@ stringData:
 
 #### Provider Account Reference
 
-Provider account credentials secret referenced by a [v1.LocalObjectReference](https://v1-15.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.15/#localobjectreference-v1-core) type object.
+Provider account credentials secret referenced by a [v1.LocalObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#localobjectreference-v1-core) type object.
 
 The secret must have `adminURL` and `token` fields with tenant credentials.
 Tenant controller will fetch the secret and read the following fields:

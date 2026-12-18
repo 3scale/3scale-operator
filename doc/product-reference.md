@@ -116,7 +116,7 @@ Specifies product OIDC authentication mode
 | **Field** | **json field**             | **Type** | **Info**                                                                                                                                                                                                      | **Required** |
 | --- |----------------------------| --- |------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
 | IssuerEndpoint | `issuerEndpoint`           | string | Location of your OpenID Provider. No need to be set in CR. Will be defined in `IssuerEndpointRef`, in Secret, as contains Client Password. The format of this endpoint is determined on your OpenID Provider setup. A common guidance would be `https://<CLIENT_ID>:<CLIENT_SECRET>@<HOST>:<PORT>/auth/realms/<REALM_NAME>`. | **No**       |
-| IssuerEndpointRef | `issuerEndpointRef`        | [v1.SecretReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#secretreference-v1-core) | The secret that contains  `issuerEndpoint`, in format as described in   `issuerEndpoint` field.    | **No**      |
+| IssuerEndpointRef | `issuerEndpointRef`        | [v1.SecretReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#secretreference-v1-core) | The secret that contains  `issuerEndpoint`, in format as described in   `issuerEndpoint` field.    | **No**      |
 | IssuerType | `issuerType`               | string | The type of the OIDC issuer. Valid values: *keycloak*, *rest*                                                                                                                                                 | **Yes**      |
 | AuthenticationFlow | `authenticationFlow`       | object | See [OIDCAuthenticationFlowSpec](#OIDCAuthenticationFlowSpec)                                                                                                                                                 | No           |
 | JwtClaimWithClientID | `jwtClaimWithClientID`     | string | The JSON Web Token (JWT) Claim with ClientID that contains the clientID. Defaults to 'azp'.                                                                                                                   | No           |
@@ -130,6 +130,9 @@ Specifies product OIDC authentication mode
 - **OIDC Security is populated in the CR from the OpenApi CR PrivateAPISecretToken and PrivateAPIHostHeader parameters if one or both of them are defined in the OpenAPI CR**. See OpenAPISpec in [openapi reference](openapi-reference.md).
 
 ##### IssuerEndpointRef  
+
+**Note**: The secret referenced by `issuerEndpointRef` is always looked up in the Product CR's own namespace. If a `namespace` field is set on the reference, it is ignored.
+
 - Example of definition of IssuerEndpointRef in OIDCSpec 
 ```yaml
 spec:
@@ -231,11 +234,13 @@ Specifies product policy config object
 | Version          | `version`          | string                                                                                                                                                                                  | Policy version                                                                                                                                                                                      | Yes          |
 | Enabled          | `enabled`          | boolean                                                                                                                                                                                 | Policy enabling switch                                                                                                                                                                              | Yes          |
 | Configuration    | `configuration`    | object                                                                           <br/>                                                                                                  | Policy configuration object. Default `{}` will be added if it is not defined in the spec. If the value is not the default value, this will take precedence over `configurationRef` secret reference | No           |
-| ConfigurationRef | `configurationRef` | [v1.SecretReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#secretreference-v1-core) to [Configuration secret reference](#configuration-secret-reference) | The secret that contains policy configuration                                                                                                                                                       | No           |
+| ConfigurationRef | `configurationRef` | [v1.SecretReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#secretreference-v1-core) to [Configuration secret reference](#configuration-secret-reference) | The secret that contains policy configuration                                                                                                                                                       | No           |
 
 #### Configuration secret reference
 
-The secret that contains the password referenced by a [v1.SecretReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#secretreference-v1-core) type object.
+The secret that contains the password referenced by a [v1.SecretReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#secretreference-v1-core) type object.
+
+**Note**: The secret referenced by `configurationRef` is always looked up in the Product CR's own namespace. If a `namespace` field is set on the reference, it is ignored.
 
 | **Field** | **Description** | **Required** |
 | --- | --- | --- |
@@ -255,7 +260,7 @@ stringData:
 
 #### Provider Account Reference
 
-Provider account credentials secret referenced by a [v1.LocalObjectReference](https://v1-15.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.15/#localobjectreference-v1-core) type object.
+Provider account credentials secret referenced by a [v1.LocalObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#localobjectreference-v1-core) type object.
 
 The secret must have `adminURL` and `token` fields with tenant credentials.
 Tenant controller will fetch the secret and read the following fields:

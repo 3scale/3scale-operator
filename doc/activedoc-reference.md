@@ -40,7 +40,7 @@ Reference to the OpenAPI Specification
 
 | **Field** | **json field**| **Type** | **Info** | **Required** |
 | --- | --- | --- | --- | --- |
-| SecretRef | `secretRef` | [v1.ObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#objectreference-v1-core) to [OpenAPI secret reference](#openapi-secret-reference) | The secret that contains the OpenAPI Document | No |
+| SecretRef | `secretRef` | [v1.ObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#objectreference-v1-core) to [OpenAPI secret reference](#openapi-secret-reference) | The secret that contains the OpenAPI Document | No |
 | URL | `url` | string | Remote URL from where to fetch the OpenAPI Document | No |
 
 **NOTE**: Supported OpenAPI version is the [OpenAPI 3.0.2](https://github.com/OAI/OpenAPI-Specification/blob/master/versions/3.0.2.md) specification.
@@ -49,7 +49,9 @@ Reference to the OpenAPI Specification
 
 #### OpenAPI Secret Reference
 
-The secret that contains the OpenAPI Document referenced by a [v1.ObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#objectreference-v1-core) type object.
+The secret that contains the OpenAPI Document referenced by a [v1.ObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#objectreference-v1-core) type object.
+
+**Note**: The secret referenced by `secretRef` is always looked up in the ActiveDoc CR's own namespace. If a `namespace` field is set on the reference, it is ignored.
 
 The secret must have only **one field** with the value set to the openapi document content. The field name will not be read.
 
@@ -76,7 +78,7 @@ stringData:
 
 #### Provider Account Reference
 
-Provider account credentials secret referenced by a [v1.LocalObjectReference](https://v1-15.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.15/#localobjectreference-v1-core) type object.
+Provider account credentials secret referenced by a [v1.LocalObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#localobjectreference-v1-core) type object.
 
 The secret must have `adminURL` and `token` fields with tenant credentials.
 Tenant controller will fetch the secret and read the following fields:
@@ -105,7 +107,7 @@ stringData:
 | --- | --- | --- | --- |
 | ID | `activeDocId` | string | Internal ID |
 | ProviderAccountHost | `providerAccountHost` | string | 3scale account's provider URL |
-| ProductResourceName | `productResourceName` | [v1.LocalObjectReference](https://v1-15.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.15/#localobjectreference-v1-core) | Reference to the linked 3scale product |
+| ProductResourceName | `productResourceName` | [v1.LocalObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#localobjectreference-v1-core) | Reference to the linked 3scale product |
 | Observed Generation | `observedGeneration` | string | helper field to see if status info is up to date with latest resource spec |
 | Conditions | `conditions` | array of [condition](#ConditionSpec)s | resource conditions |
 
