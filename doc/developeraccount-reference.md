@@ -29,7 +29,7 @@ Generated using [github-markdown-toc](https://github.com/ekalinin/github-markdow
 
 #### Provider Account Reference
 
-Provider account credentials secret referenced by a [v1.LocalObjectReference](https://v1-15.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.15/#localobjectreference-v1-core) type object.
+Provider account credentials secret referenced by a [v1.LocalObjectReference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#localobjectreference-v1-core) type object.
 
 The secret must have `adminURL` and `token` fields with tenant credentials.
 Tenant controller will fetch the secret and read the following fields:

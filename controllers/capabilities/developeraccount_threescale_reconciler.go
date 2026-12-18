@@ -297,9 +297,6 @@ func (s *DeveloperAccountThreescaleReconciler) getAdminUserPassword(adminUserCR 
 	// Get password from secret reference
 	secret := &corev1.Secret{}
 	namespace := s.resource.Namespace
-	if adminUserCR.Spec.PasswordCredentialsRef.Namespace != "" {
-		namespace = adminUserCR.Spec.PasswordCredentialsRef.Namespace
-	}
 
 	err := s.Client().Get(s.Context(),
 		types.NamespacedName{

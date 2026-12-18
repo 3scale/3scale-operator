@@ -37,6 +37,8 @@ Generated using [github-markdown-toc](https://github.com/ekalinin/github-markdow
 #### Master Secret
 Tenants can be managed using master provider account credentials. This secret provides those credentials to the 3scale operator.
 
+**Note**: The secret referenced by `masterCredentialsRef` is always looked up in the Tenant CR's own namespace. If a `namespace` field is set on the reference, it is ignored.
+
 The credentials are tipically provided by [APIManager](operator-user-guide.md#Basic-installation)
 and stored in the secret name [system-seed](apimanager-reference.md#system-seed).
 If this is the case, `masterCredentialsRef` object should look like:
@@ -81,6 +83,8 @@ Tenant creation requires Admin username, email and password. The password will b
 
 *IMPORTANT* This *Admin Secret* has to be created *before* **Tenant custom resource** is created. Otherwise, **3scale operator** will complain.
 
+**Note**: The secret referenced by `passwordCredentialsRef` is always looked up in the Tenant CR's own namespace. If a `namespace` field is set on the reference, it is ignored.
+
 Secret required fields:
 
 | **Field** | **Description** |
@@ -115,6 +119,8 @@ passwordCredentialsRef:
 When tenant has been created, tenant level credentials will be created to operate on that particular tenant.
 Those credentials will be stored by **tenant controller** in a secret.
 `tenantSecretRef` in tenant's spec will reference this specific secret.
+
+**Note**: The secret referenced by `tenantSecretRef` is always looked up in the Tenant CR's own namespace. If a `namespace` field is set on the reference, it is ignored.
 
 Fields available in the tenant secret:
 
