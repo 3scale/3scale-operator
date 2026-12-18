@@ -422,6 +422,9 @@ func (b *APIManagerRestore) ServiceAccount() *v1.ServiceAccount {
 }
 
 func (b *APIManagerRestore) Role() *rbacv1.Role {
+	secretNames := helper.SortedMapStringStringValues(secretsToRestore)
+	secretNames = append(secretNames, b.SecretToShareName())
+
 	return &rbacv1.Role{
 		TypeMeta: metav1.TypeMeta{
 			APIVersion: "rbac.authorization.k8s.io/v1",
@@ -433,30 +436,41 @@ func (b *APIManagerRestore) Role() *rbacv1.Role {
 		},
 		Rules: []rbacv1.PolicyRule{
 			{
-				APIGroups: []string{""},
-				Resources: []string{
-					"configmaps",
-					"secrets",
-					"pods",
-				},
-				Verbs: []string{
-					"create",
-					"delete",
-					"get",
-					"list",
-					"patch",
-					"update",
-					"watch",
-				},
+				// Limited to the exact 3scale platform Secrets the restore
+				// recreates (secretsToRestore) plus the serialized APIManager
+				// Secret created by CreateAPIManagerSharedSecretJob.
+				// Note: resourceNames only restricts "get" here; Kubernetes
+				// RBAC cannot scope "create" by name since the object name
+				// isn't known at authorization time for a new object.
+				APIGroups:     []string{""},
+				Resources:     []string{"secrets"},
+				ResourceNames: secretNames,
+				Verbs:         []string{"get", "create"},
 			},
 			{
+				// Limited to the exact ConfigMaps the restore recreates.
+				APIGroups:     []string{""},
+				Resources:     []string{"configmaps"},
+				ResourceNames: helper.SortedMapStringStringValues(configMapsToRestore),
+				Verbs:         []string{"get", "create"},
+			},
+			{
+				// Needed to find the system-sidekiq pod by label selector
+				// before exec'ing into it (zyncResyncDomainsContainerArgs).
+				// RBAC resourceNames don't apply to "list", so this can't be
+				// narrowed below namespace scope.
 				APIGroups: []string{""},
-				Resources: []string{
-					"pods/exec",
-				},
-				Verbs: []string{
-					"create",
-				},
+				Resources: []string{"pods"},
+				Verbs:     []string{"list"},
+			},
+			{
+				// Required to run the zync domain resync rake task on the
+				// system-sidekiq pod found above. Can't be scoped by
+				// resourceNames: the pod name (ReplicaSet-generated suffix)
+				// isn't known until the Job runs, after this Role is created.
+				APIGroups: []string{""},
+				Resources: []string{"pods/exec"},
+				Verbs:     []string{"create"},
 			},
 		},
 	}
