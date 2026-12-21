@@ -202,8 +202,7 @@ func (s *ActiveDocThreescaleReconciler) readOpenAPISecret() (*openapi3.T, error)
 	openapiRefFldPath := specFldPath.Child("activeDocOpenAPIRef")
 	secretRefFldPath := openapiRefFldPath.Child("secretRef")
 
-	// s.resource.Spec.ActiveDocOpenAPIRef.SecretRef.Namespace set in defaults
-	objectKey := types.NamespacedName{Name: s.resource.Spec.ActiveDocOpenAPIRef.SecretRef.Name, Namespace: s.resource.Spec.ActiveDocOpenAPIRef.SecretRef.Namespace}
+	objectKey := types.NamespacedName{Name: s.resource.Spec.ActiveDocOpenAPIRef.SecretRef.Name, Namespace: s.resource.Namespace}
 	openapiSecretObj := &corev1.Secret{}
 
 	// Read secret

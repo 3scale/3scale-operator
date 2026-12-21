@@ -107,41 +107,23 @@ func (t *Tenant) SetDefaults() bool {
 }
 
 func (t *Tenant) MasterSecretKey() client.ObjectKey {
-	namespace := t.Spec.MasterCredentialsRef.Namespace
-
-	if namespace == "" {
-		namespace = t.Namespace
-	}
-
 	return client.ObjectKey{
 		Name:      t.Spec.MasterCredentialsRef.Name,
-		Namespace: namespace,
+		Namespace: t.Namespace,
 	}
 }
 
 func (t *Tenant) AdminPassSecretKey() client.ObjectKey {
-	namespace := t.Spec.PasswordCredentialsRef.Namespace
-
-	if namespace == "" {
-		namespace = t.Namespace
-	}
-
 	return client.ObjectKey{
 		Name:      t.Spec.PasswordCredentialsRef.Name,
-		Namespace: namespace,
+		Namespace: t.Namespace,
 	}
 }
 
 func (t *Tenant) TenantSecretKey() client.ObjectKey {
-	namespace := t.Spec.TenantSecretRef.Namespace
-
-	if namespace == "" {
-		namespace = t.Namespace
-	}
-
 	return client.ObjectKey{
 		Name:      t.Spec.TenantSecretRef.Name,
-		Namespace: namespace,
+		Namespace: t.Namespace,
 	}
 }
 

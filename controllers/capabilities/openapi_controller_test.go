@@ -324,3 +324,137 @@ x-3scale-product:
 		Type: corev1.SecretTypeOpaque,
 	}
 }
+
+// labelOpenAPISecretAndCR must only ever look up the OAS source secret in the
+// OpenAPI CR's own namespace, regardless of what SecretRef.Namespace says.
+func TestOpenAPIReconciler_labelOpenAPISecretAndCR(t *testing.T) {
+	const (
+		crNamespace     = "testNamespace"
+		secretNamespace = "otherNamespace"
+		secretName      = "testOpenAPISecret"
+	)
+
+	tests := []struct {
+		name    string
+		secret  *corev1.Secret
+		wantErr bool
+	}{
+		{
+			name: "secret in the OpenAPI CR's own namespace is labeled",
+			secret: &corev1.Secret{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      secretName,
+					Namespace: crNamespace,
+				},
+			},
+		},
+		{
+			name: "secretRef.Namespace is ignored, secret in that namespace is not found",
+			secret: &corev1.Secret{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      secretName,
+					Namespace: secretNamespace,
+				},
+			},
+			wantErr: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			openAPICR := &capabilitiesv1beta1.OpenAPI{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "testCR",
+					Namespace: crNamespace,
+				},
+				Spec: capabilitiesv1beta1.OpenAPISpec{
+					OpenAPIRef: capabilitiesv1beta1.OpenAPIRefSpec{
+						SecretRef: &corev1.ObjectReference{
+							Name:      secretName,
+							Namespace: secretNamespace,
+						},
+					},
+				},
+			}
+
+			r := &OpenAPIReconciler{
+				BaseReconciler: getOpenAPIBaseReconciler(tt.secret, openAPICR),
+			}
+
+			err := r.labelOpenAPISecretAndCR(openAPICR)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("labelOpenAPISecretAndCR() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if !tt.wantErr {
+				gotSecret := &corev1.Secret{}
+				if err := r.Client().Get(r.Context(), client.ObjectKey{Name: secretName, Namespace: crNamespace}, gotSecret); err != nil {
+					t.Fatalf("failed to get labeled secret: %v", err)
+				}
+				if gotSecret.Labels[oasSecretLabelSelectorKey] != oasSecretLabelSelectorValue {
+					t.Errorf("expected secret to be labeled with %s=%s, got labels %v", oasSecretLabelSelectorKey, oasSecretLabelSelectorValue, gotSecret.Labels)
+				}
+			}
+		})
+	}
+}
+
+// readOpenAPISecret must only ever look up the OAS source secret in the
+// OpenAPI CR's own namespace, regardless of what SecretRef.Namespace says.
+func TestOpenAPIReconciler_readOpenAPISecret(t *testing.T) {
+	const (
+		crNamespace     = "testNamespace"
+		secretNamespace = "otherNamespace"
+		secretName      = "testOpenAPISecret"
+	)
+
+	tests := []struct {
+		name    string
+		secret  *corev1.Secret
+		wantErr bool
+	}{
+		{
+			name:   "secret in the OpenAPI CR's own namespace is read",
+			secret: getValidOpenAPISecret(),
+		},
+		{
+			name: "secretRef.Namespace is ignored, secret in that namespace is not found",
+			secret: &corev1.Secret{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      secretName,
+					Namespace: secretNamespace,
+				},
+				Data: getValidOpenAPISecret().Data,
+			},
+			wantErr: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			openAPICR := &capabilitiesv1beta1.OpenAPI{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "testCR",
+					Namespace: crNamespace,
+				},
+				Spec: capabilitiesv1beta1.OpenAPISpec{
+					OpenAPIRef: capabilitiesv1beta1.OpenAPIRefSpec{
+						SecretRef: &corev1.ObjectReference{
+							Name:      secretName,
+							Namespace: secretNamespace,
+						},
+					},
+				},
+			}
+
+			r := &OpenAPIReconciler{
+				BaseReconciler: getOpenAPIBaseReconciler(tt.secret, openAPICR),
+			}
+
+			_, err := r.readOpenAPISecret(openAPICR)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("readOpenAPISecret() error = %v, wantErr %v", err, tt.wantErr)
+			}
+		})
+	}
+}
