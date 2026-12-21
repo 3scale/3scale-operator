@@ -316,7 +316,7 @@ func (r *OpenAPIReconciler) labelOpenAPISecretAndCR(openAPICR *capabilitiesv1bet
 	secretRefFldPath := openapiRefFldPath.Child("secretRef")
 
 	oasSourceSecret := &corev1.Secret{}
-	objectKey := types.NamespacedName{Name: openAPICR.Spec.OpenAPIRef.SecretRef.Name, Namespace: openAPICR.Spec.OpenAPIRef.SecretRef.Namespace}
+	objectKey := types.NamespacedName{Name: openAPICR.Spec.OpenAPIRef.SecretRef.Name, Namespace: openAPICR.Namespace}
 
 	// Read the OAS source secret
 	if err := r.Client().Get(r.Context(), objectKey, oasSourceSecret); err != nil {
@@ -364,7 +364,7 @@ func (r *OpenAPIReconciler) readOpenAPISecret(resource *capabilitiesv1beta1.Open
 	openapiRefFldPath := specFldPath.Child("openapiRef")
 	secretRefFldPath := openapiRefFldPath.Child("secretRef")
 
-	objectKey := types.NamespacedName{Name: resource.Spec.OpenAPIRef.SecretRef.Name, Namespace: resource.Spec.OpenAPIRef.SecretRef.Namespace}
+	objectKey := types.NamespacedName{Name: resource.Spec.OpenAPIRef.SecretRef.Name, Namespace: resource.Namespace}
 	openapiSecretObj := &corev1.Secret{}
 
 	// Read secret

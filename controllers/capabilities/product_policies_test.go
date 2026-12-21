@@ -136,7 +136,7 @@ func TestProductThreescaleReconciler_convertPolicyConfiguration(t *testing.T) {
 			want: expectedConfigFromSecret,
 		},
 		{
-			name: "test configuration from secretRef in different namespace compared to product",
+			name: "test configurationRef.Namespace is ignored, secret is only looked up in the product's own namespace",
 			fields: fields{
 				BaseReconciler: reconcilerFactory(
 					&corev1.Secret{
@@ -160,7 +160,8 @@ func TestProductThreescaleReconciler_convertPolicyConfiguration(t *testing.T) {
 					},
 				),
 			},
-			want: expectedConfigFromSecret,
+			want:    nil,
+			wantErr: true,
 		},
 		{
 			name: "test error secret not found in secretRef",

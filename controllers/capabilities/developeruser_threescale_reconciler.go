@@ -276,15 +276,11 @@ func (s *DeveloperUserThreescaleReconciler) getPassword() (string, error) {
 
 	// Get password from secret reference
 	secret := &corev1.Secret{}
-	namespace := s.userCR.Namespace
-	if s.userCR.Spec.PasswordCredentialsRef.Namespace != "" {
-		namespace = s.userCR.Spec.PasswordCredentialsRef.Namespace
-	}
 
 	err := s.Client().Get(s.Context(),
 		types.NamespacedName{
 			Name:      s.userCR.Spec.PasswordCredentialsRef.Name,
-			Namespace: namespace,
+			Namespace: s.userCR.Namespace,
 		},
 		secret)
 	if err != nil {
